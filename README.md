@@ -1,5 +1,7 @@
 # Aura — Mood Tracking
 
+![screenshot](./repository/screenshot.png)
+
 A calm, beautiful full-stack mood tracking app. Capture how you feel in seconds,
 add rich context, and let on-device pattern detection reveal the threads
 connecting your days.
@@ -10,6 +12,8 @@ connecting your days.
 ---
 
 ## ✨ Features
+
+![screenshot](./repository/screenshot2.png)
 
 **Onboarding & Auth**
 - Email/password auth with httpOnly JWT cookies

@@ -1,0 +1,72 @@
+// Prisma schema for the Mood Tracking app
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+
+  // Multi-factor auth (TOTP)
+  totpSecret  String?
+  totpEnabled Boolean @default(false)
+
+  // Onboarding / preferences (see ProfileSettings type on the client)
+  onboarded             Boolean  @default(false)
+  goals                 String[] @default([])
+  reminderFrequency     String   @default("daily") // off | daily | twice_daily | weekly
+  reminderTime          String   @default("20:00")
+  preferredScale        Int      @default(5) // 5 or 7 point scale
+  weeklyDigest          Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  entries MoodEntry[]
+  tags    Tag[]
+
+  @@map("users")
+}
+
+model MoodEntry {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  mood      Int      // 1..scale (normalized to a 1-5 dominant bucket for heatmaps)
+  intensity Int      @default(5) // 1..10 emotional volume
+  note      String?  @db.Text
+  tags      String[] @default([]) // tag labels chosen for this entry
+  sleepHours Float?
+  weather    String? // sunny | cloudy | rainy | snowy | stormy | windy
+
+  loggedAt  DateTime @default(now()) // the moment the feeling occurred
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, loggedAt])
+  @@map("mood_entries")
+}
+
+model Tag {
+  id       String  @id @default(cuid())
+  userId   String
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label    String
+  category String  @default("activity") // activity | sleep | social | diet | health | other
+  color    String  @default("violet")
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, label])
+  @@map("tags")
+}
